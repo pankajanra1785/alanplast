@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Block backup and internal folders
+Disallow: /OLD_LARAVEL_BACKUP/
+Disallow: /includes/
+Disallow: /components/
+Disallow: /inc/
+Disallow: /pages/
+
+# XML sitemap for Google
+Sitemap: https://www.alanplast.in/sitemap-xml.php

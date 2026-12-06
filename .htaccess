@@ -1,0 +1,54 @@
+# AlanPlast — LiteSpeed / Apache friendly
+# Local:  http://localhost/alan/   |   Live: https://www.alanplast.in/
+# Never hardcode RewriteBase /alan/ on production (breaks CSS/JS).
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Force HTTPS + www in production (skip localhost / LAN)
+    RewriteCond %{HTTP_HOST} !^localhost [NC]
+    RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
+    RewriteCond %{HTTP_HOST} !^192\.168\. [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    RewriteCond %{HTTP_HOST} !^localhost [NC]
+    RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
+    RewriteCond %{HTTP_HOST} !^www\. [NC]
+    RewriteCond %{HTTP_HOST} ^alanplast\.in$ [NC]
+    RewriteRule ^ https://www.alanplast.in%{REQUEST_URI} [L,R=301]
+
+    # XML sitemap pretty URL
+    RewriteRule ^sitemap\.xml$ sitemap-xml.php [L]
+
+    # Real files & folders (CSS, JS, images, fonts, PHP pages) — serve as-is
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Everything else → local 404.php (works in /alan and domain root)
+    RewriteRule ^ 404.php [L]
+</IfModule>
+
+# Correct MIME types (prevents unstyled pages when CSS is mislabeled)
+<IfModule mod_mime.c>
+    AddType text/css .css
+    AddType application/javascript .js
+    AddType font/ttf .ttf
+    AddType font/otf .otf
+    AddType font/woff .woff
+    AddType font/woff2 .woff2
+    AddType image/svg+xml .svg
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(ttf|otf|woff|woff2)$">
+        Header set Access-Control-Allow-Origin "*"
+    </FilesMatch>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Block Laravel backup folder
+RedirectMatch 403 (?i)/OLD_LARAVEL_BACKUP
